@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SkillMatch - Where Skills Matter Most</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <style>
+    
+    .hero {
+      background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+      background-size: cover;
+      background-position: center;
+      animation: fadeIn 2s ease;
+    }
+
+    /* Title/Subtitle Animation */
+    .hero .title, .hero .subtitle {
+      color: #fff;
+      text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.4);
+      animation: slideInUp 1.5s ease;
+    }
+
+    .card {
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .skill-tag {
+      margin: 0.25rem;
+      transition: transform 0.2s ease;
+    }
+
+    .skill-tag:hover {
+      transform: scale(1.1);
+    }
+
+    .profile-card {
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .profile-image {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      margin: 0 auto;
+      object-fit: cover;
+      border: 4px solid #3498db;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .profile-card:hover .profile-image {
+      transform: scale(1.05);
+      border-color: #2c3e50;
+    }
+
+    .certification-badge {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto;
+      border-radius: 50%;
+      padding: 15px;
+      background: #f8f9fa;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover .certification-badge {
+      transform: scale(1.1);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .skill-level {
+      position: relative;
+      margin-top: 1rem;
+    }
+
+    .skill-level::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #3498db, #2c3e50);
+      border-radius: 2px;
+    }
+
+    .certification-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    #homeSection {
+      display: block;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      max-width: 400px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar is-dark" role="navigation" aria-label="main navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="#" onclick="app.showSection('home')">
+        <strong>SkillMatch</strong>
+      </a>
+    </div>
+
+    <div class="navbar-menu">
+      <div class="navbar-start">
+        <a class="navbar-item" href="#" onclick="app.showSection('home')">Home</a>
+        <a class="navbar-item" href="#" onclick="app.showSection('jobs')">Jobs</a>
+        <a class="navbar-item" href="#" onclick="app.showSection('tasks')">Tasks</a>
+        <a class="navbar-item" href="#" onclick="app.showSection('search')">Search</a>
+        <a class="navbar-item auth-required" href="#" onclick="app.showSection('postJob')">Post Job</a>
+        <a class="navbar-item auth-required" href="#" onclick="app.showSection('postTask')">Post Task</a>
+      </div>
+
+      <div class="navbar-end">
+        <div class="navbar-item" id="userInfo">
+          <!-- User info will be populated by JavaScript -->
+        </div>
+        <div class="navbar-item guest-only">
+          <div class="buttons">
+            <a class="button is-light" href="#" onclick="app.showSection('login')">Log in</a>
+            <a class="button is-primary" href="#" onclick="app.showSection('register')">Sign up</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Notifications Container -->
+  <div id="notifications"></div>
+
+  <!-- Home Section -->
+  <section id="homeSection" class="page-section">
+    <section class="hero is-medium">
+      <div class="hero-body">
+        <div class="container">
+          <h1 class="title is-1 has-text-centered">
+            Where Skills Matter Most
+          </h1>
+          <p class="subtitle is-4 has-text-centered">
+            Connect with opportunities that match your expertise
+          </p>
+          <div class="has-text-centered">
+            <a class="button is-primary is-large" href="#" onclick="app.showSection('register')">
+              Get Started
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Jobs -->
+    <section class="section">
+      <div class="container">
+        <h2 class="title is-2 has-text-centered">Featured Jobs</h2>
+        <div class="columns is-multiline" id="jobsContainer">
+          <!-- Jobs will be loaded here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Tasks -->
+    <section class="section">
+      <div class="container">
+        <h2 class="title is-2 has-text-centered">Featured Micro-Tasks</h2>
+        <div class="columns is-multiline" id="tasksContainer">
+          <!-- Tasks will be loaded here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Users -->
+    <section class="section">
+      <div class="container">
+        <h2 class="title is-2 has-text-centered">Top Professionals</h2>
+        <div class="columns is-multiline" id="usersContainer">
+          <!-- Users will be loaded here -->
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Login Section -->
+  <section id="loginSection" class="page-section">
+    <section class="section">
+      <div class="container">
+        <div class="columns is-centered">
+          <div class="column is-4">
+            <div class="card">
+              <div class="card-content">
+                <h2 class="title is-2 has-text-centered">Login</h2>
+                <form id="loginForm">
+                  <div class="field">
+                    <label class="label">Email</label>
+                    <div class="control">
+                      <input class="input" type="email" name="email" required>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label">Password</label>
+                    <div class="control">
+                      <input class="input" type="password" name="password" required>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="control">
+                      <button class="button is-primary is-fullwidth" type="submit">Login</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Register Section -->
+  <section id="registerSection" class="page-section">
+    <section class="section">
+      <div class="container">
+        <div class="columns is-centered">
+          <div class="column is-6">
+            <div class="card">
+              <div class="card-content">
+                <h2 class="title is-2 has-text-centered">Create Account</h2>
+                <form id="registerForm">
+                  <div class="columns">
+                    <div class="column">
+                      <div class="field">
+                        <label class="label">First Name</label>
+                        <div class="control">
+                          <input class="input" type="text" name="firstName" required>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="column">
+                      <div class="field">
+                        <label class="label">Last Name</label>
+                        <div class="control">
+                          <input class="input" type="text" name="lastName" required>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label">Email</label>
+                    <div class="control">
+                      <input class="input" type="email" name="email" required>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label">Password</label>
+                    <div class="control">
+                      <input class="input" type="password" name="password" required>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label">Professional Title</label>
+                    <div class="control">
+                      <input class="input" type="text" name="title" placeholder="e.g., Software Developer">
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="control">
+                      <button class="button is-primary is-fullwidth" type="submit">Create Account</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Search Section -->
+  <section id="searchSection" class="page-section">
+    <section class="section">
+      <div class="container">
+        <h2 class="title is-2 has-text-centered">Search</h2>
+        <div class="columns is-centered">
+          <div class="column is-6">
+            <form id="searchForm">
+              <div class="field">
+                <div class="control has-icons-left">
+                  <input class="input is-large" type="text" name="searchQuery" placeholder="Search for jobs, tasks, or people...">
+                  <span class="icon is-left">
+                    <i class="fas fa-search"></i>
+                  </span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="control">
+                  <div class="select is-fullwidth">
+                    <select name="searchType">
+                      <option value="all">All</option>
+                      <option value="jobs">Jobs</option>
+                      <option value="tasks">Tasks</option>
+                      <option value="users">People</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <div class="control">
+                  <button class="button is-primary is-fullwidth" type="submit">Search</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div id="searchResults" class="mt-5">
+          <!-- Search results will appear here -->
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Post Job Section -->
+  <section id="postJobSection" class="page-section">
+    <section class="section">
+      <div class="container">
+        <div class="columns is-centered">
+          <div class="column is-8">
+            <div class="card">
+              <div class="card-content">
+                <h2 class="title is-2 has-text-centered">Post a Job</h2>
+                <form id="jobForm">
+                  <div class="field">
+                    <label class="label">Job Title</label>
+                    <div class="control">
+                      <input class="input" type="text" name="title" required>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label">Company Name</label>
+                    <div class="control">
+                      <input class="input" type="text" name="companyName" required>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label">Description</label>
+                    <div class="control">
+                      <textarea class="textarea" name="description" required></textarea>
+                    </div>
+                  </div>
+                  <div class="columns">
+                    <div class="column">
+                      <div class="field">
+                        <label class="label">Required Skills (comma-separated)</label>
+                        <div class="control">
+                          <input class="input" type="text" name="skills" placeholder="JavaScript, React, Node.js">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="column">
+                      <div class="field">
+                        <label class="label">Employment Type</label>
+                        <div class="control">
+                          <div class="select is-fullwidth">
+                            <select name="employmentType" required>
+                              <option value="Full-time">Full-time</option>
+                              <option value="Part-time">Part-time</option>
+                              <option value="Contract">Contract</option>
+                              <option value="Freelance">Freelance</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="columns">
+                    <div class="column">
+                      <div class="field">
+                        <label class="label">Minimum Salary</label>
+                        <div class="control">
+                          <input class="input" type="number" name="minAmount" required>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="column">
+                      <div class="field">
+                        <label class="label">Maximum Salary</label>
+                        <div class="control">
+                          <input class="input" type="number" name="maxAmount" required>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="control">
+                      <button class="button is-primary is-fullwidth" type="submit">Post Job</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Post Task Section -->
+  <section id="postTaskSection" class="page-section">
+    <section class="section">
+      <div class="container">
+        <div class="columns is-centered">
+          <div class="column is-8">
+            <div class="card">
+              <div class="card-content">
+                <h2 class="title is-2 has-text-centered">Post a Micro-Task</h2>
+                <form id="taskForm">
+                  <div class="field">
+                    <label class="label">Task Title</label>
+                    <div class="control">
+                      <input class="input" type="text" name="title" required>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label">Description</label>
+                    <div class="control">
+                      <textarea class="textarea" name="description" required></textarea>
+                    </div>
+                  </div>
+                  <div class="columns">
+                    <div class="column">
+                      <div class="field">
+                        <label class="label">Category</label>
+                        <div class="control">
+                          <div class="select is-fullwidth">
+                            <select name="category" required>
+                              <option value="Development">Development</option>
+                              <option value="Design">Design</option>
+                              <option value="Writing">Writing</option>
+                              <option value="Data Entry">Data Entry</option>
+                              <option value="Research">Research</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="column">
+                      <div class="field">
+                        <label class="label">Complexity</label>
+                        <div class="control">
+                          <div class="select is-fullwidth">
+                            <select name="complexity" required>
+                              <option value="Simple">Simple</option>
+                              <option value="Moderate">Moderate</option>
+                              <option value="Complex">Complex</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="columns">
+                    <div class="column">
+                      <div class="field">
+                        <label class="label">Budget ($)</label>
+                        <div class="control">
+                          <input class="input" type="number" name="budget" required>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="column">
+                      <div class="field">
+                        <label class="label">Estimated Hours</label>
+                        <div class="control">
+                          <input class="input" type="number" name="estimatedHours" step="0.5" required>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label">Required Skills (comma-separated)</label>
+                    <div class="control">
+                      <input class="input" type="text" name="skills" placeholder="JavaScript, Design, Writing">
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label">Deadline</label>
+                    <div class="control">
+                      <input class="input" type="datetime-local" name="deadline" required>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="control">
+                      <button class="button is-primary is-fullwidth" type="submit">Post Task</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Profile Section -->
+  <section id="profileSection" class="page-section">
+    <section class="section">
+      <div class="container">
+        <div id="profileContainer">
+          <!-- Profile content will be loaded here -->
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Dashboard Section -->
+  <section id="dashboardSection" class="page-section">
+    <section class="section">
+      <div class="container">
+        <h2 class="title is-2 has-text-centered">Dashboard</h2>
+        <div class="columns">
+          <div class="column is-4">
+            <div class="card">
+              <div class="card-content">
+                <h3 class="title is-4">My Applications</h3>
+                <p>Track your job and task applications</p>
+                <button class="button is-primary mt-3">View Applications</button>
+              </div>
+            </div>
+          </div>
+          <div class="column is-4">
+            <div class="card">
+              <div class="card-content">
+                <h3 class="title is-4">My Skills</h3>
+                <p>Manage your skills and certifications</p>
+                <button class="button is-primary mt-3">Manage Skills</button>
+              </div>
+            </div>
+          </div>
+          <div class="column is-4">
+            <div class="card">
+              <div class="card-content">
+                <h3 class="title is-4">My Profile</h3>
+                <p>Update your profile information</p>
+                <button class="button is-primary mt-3">Edit Profile</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer has-background-dark has-text-white-ter">
+    <div class="content has-text-centered">
+      <p>
+        <strong class="has-text-white">SkillMatch</strong> - Where Skills Matter Most
+      </p>
+      <p>
+        Connect with opportunities that match your expertise
+      </p>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script src="js/app.js"></script>
+</body>
+</html>
